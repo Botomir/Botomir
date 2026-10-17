@@ -4,15 +4,16 @@ To add Botomir to your Discord server, go to [Botomir.com](https://botomir.com) 
 
 #### Required Permissions
 
-- Manage server
-- Change nickname
-- Manage nicknames
 - View channels
 - Send messages
 - Manage messages
-- Add reactions
-- Embedded links
+- Embed links
+- Attach files
 - Read message history
+- Add reactions
+- Manage roles
+- Manage nicknames
+- Change nickname
 
 #### Botomir Admin
 

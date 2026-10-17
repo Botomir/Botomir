@@ -5,9 +5,14 @@ const OAuth2Strategy = require('passport-oauth2');
 const DISCORD_API = 'https://discord.com/api/v10';
 const SCOPES = ['identify', 'guilds'];
 
-// only same-site paths may be used as a post-login redirect
+// only same-site paths may be used as a post-login redirect, resolving against a
+// fixed origin catches the tricks browsers accept such as '//host' and '/\\host'
 function safeRedirectPath(path) {
-    return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//') ? path : '/';
+    if (typeof path !== 'string' || !path.startsWith('/')) return '/';
+
+    const origin = 'http://botomir.invalid';
+    const url = new URL(path, origin);
+    return url.origin === origin ? `${url.pathname}${url.search}` : '/';
 }
 
 async function discordGet(endpoint, accessToken) {

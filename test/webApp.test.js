@@ -9,6 +9,7 @@ process.env.DISCORD_CLIENT_SECRET = 'client-secret';
 const { createApp } = require('../app');
 const { safeRedirectPath } = require('../routes/auth');
 const { assertRequiredEnv } = require('../config');
+const { inviteURL, BOT_PERMISSIONS } = require('../routes/controllers/homeController');
 
 describe('web app', () => {
     let server;
@@ -60,7 +61,10 @@ describe('web app', () => {
 
 test('safeRedirectPath only allows same-site paths', () => {
     expect(safeRedirectPath('/settings/1')).toBe('/settings/1');
+    expect(safeRedirectPath('/settings?x=1')).toBe('/settings?x=1');
     expect(safeRedirectPath('//evil.example')).toBe('/');
+    expect(safeRedirectPath('/\\evil.example')).toBe('/');
+    expect(safeRedirectPath('/\t/evil.example')).toBe('/');
     expect(safeRedirectPath('https://evil.example')).toBe('/');
     expect(safeRedirectPath(undefined)).toBe('/');
 });
@@ -69,4 +73,13 @@ test('assertRequiredEnv lists every missing variable', () => {
     expect(() => assertRequiredEnv({
         DISCORD_TOKEN: 'x',
     })).toThrow(/DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DATABASE_URL, BASE_URL, SESSION_SECRET/);
+});
+
+test('invite link asks for the bot permissions', () => {
+    const url = new URL(inviteURL('client-id'));
+
+    expect(BOT_PERMISSIONS).toBe(469888064n);
+    expect(url.searchParams.get('client_id')).toBe('client-id');
+    expect(url.searchParams.get('permissions')).toBe('469888064');
+    expect(url.searchParams.get('scope')).toBe('bot');
 });

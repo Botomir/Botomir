@@ -40,6 +40,7 @@ Go to this [site](https://botomir.com) and click `Add to Server`.
   ```
 5. Create a discord bot application on https://discord.com/developers/applications
   - collect the client ID, client secret, and application token
+  - follow [docs/ReconnectingDiscord.md](docs/ReconnectingDiscord.md) for intents, redirect URL, and permissions
 6. Create a spotify application on https://developer.spotify.com/dashboard/applications
   - collect the client ID, and client secret
 7. Copy the `template.env` file to `.env`, and set all of the values for those fields.
@@ -84,13 +85,18 @@ $ docker kill -s SIGTERM <container name>
 ```
 
 ### Required Permissions
-- manage server
-- change nickname
-- manage nicknames
-- view channels
-- send Messages
-- embedded Links
-- read message history
+- View channels
+- Send messages
+- Manage messages
+- Embed links
+- Attach files
+- Read message history
+- Add reactions
+- Manage roles
+- Manage nicknames
+- Change nickname
+
+Reconnecting an existing install after the Discord permission changes? See [docs/ReconnectingDiscord.md](docs/ReconnectingDiscord.md).
 
 In order to use any of the bot configuration commands you must have the role `botomir-admin` assigned to you.
 
@@ -119,17 +125,7 @@ In order to use any of the bot configuration commands you must have the role `bo
 - You can add privileged roles for which the bot cannot add/remove.
 
 ### Role permissions
-Requires following role permissions
-- Manage server
-- Manage roles
-- Manage channels
-- Manage nicknames
-- Send messages
-- Manage messages
-- Embed Links
-- Attach files
-- Read message history
-- Add reactions
+The Botomir role must sit above every role it assigns. See [Required Permissions](#required-permissions).
 
 ## Contact
 
