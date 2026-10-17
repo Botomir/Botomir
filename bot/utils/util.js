@@ -1,6 +1,6 @@
-const source = require('rfr');
+const { ChannelType } = require('discord.js');
 
-const logger = source('bot/utils/logger');
+const logger = require('./logger');
 
 const discordIDRegex = /<[@#][&!]?([0-9]+)>/;
 
@@ -89,7 +89,23 @@ function extractMessageLink(messageLink) {
     };
 }
 
+// text channels of a guild in the shape the web views expect
+function textChannels(guild) {
+    return guild.channels.cache
+        .filter((c) => c.type === ChannelType.GuildText)
+        .map((c) => ({
+            name: c.name,
+            id: c.id,
+        }));
+}
+
+// look a command up by its name or one of its aliases
+function findCommand(commands, name) {
+    return commands.get(name) || commands.find((c) => c.aliases?.includes(name));
+}
+
 module.exports = {
+    findCommand,
     sendMessage,
     sendReply,
     getChannel,
@@ -98,4 +114,5 @@ module.exports = {
     getRole,
     sendEventMessage,
     extractMessageLink,
+    textChannels,
 };

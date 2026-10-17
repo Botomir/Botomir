@@ -1,8 +1,6 @@
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
-const { Responses } = source('models/responses');
-const logger = source('bot/utils/logger');
+const { sendMessage } = require('../../utils/util');
+const { Responses } = require('../../../models/responses');
+const logger = require('../../utils/logger');
 
 function addGoodBotCommand(message, args) {
     const response = new Responses()

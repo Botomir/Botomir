@@ -1,9 +1,8 @@
+const { setTimeout: sleep } = require('timers/promises');
 /* eslint-disable no-underscore-dangle */
 
 const mongoose = require('mongoose');
-const source = require('rfr');
-
-const { Song } = source('models/song');
+const { Song } = require('../models/song');
 
 const fields1 = {
     guild: '788091112476770353',
@@ -356,7 +355,7 @@ describe('Songs database', () => {
         await song1.save();
         await song2.save();
 
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
 
         expect(Song.findSince(fields1.guild, new Date())).resolves.toHaveLength(0);
     });
@@ -370,9 +369,9 @@ describe('Songs database', () => {
             .setTrack(fields1.uri);
 
         await song1.save();
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
         const timestamp = new Date();
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
 
         const song2 = new Song()
             .setGuild(fields1.guild)
@@ -383,7 +382,7 @@ describe('Songs database', () => {
 
         await song2.save();
 
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
 
         const res = await Song.findSince(fields1.guild, timestamp);
 
@@ -407,9 +406,9 @@ describe('Songs database', () => {
             .setTrack(fields1.uri);
 
         await song1.save();
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
         const timestamp = new Date();
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
 
         const song2 = new Song()
             .setGuild(fields2.guild)
@@ -420,7 +419,7 @@ describe('Songs database', () => {
 
         await song2.save();
 
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
 
         const res = await Song.findSince(fields1.guild, timestamp);
 
@@ -429,7 +428,7 @@ describe('Songs database', () => {
 
     test('findSince filter server none', async () => {
         const timestamp = new Date();
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
 
         const song1 = new Song()
             .setGuild(fields1.guild)
@@ -439,7 +438,7 @@ describe('Songs database', () => {
             .setTrack(fields1.uri);
 
         await song1.save();
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
 
         const song2 = new Song()
             .setGuild(fields2.guild)
@@ -450,7 +449,7 @@ describe('Songs database', () => {
 
         await song2.save();
 
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
 
         const res = await Song.findSince(fields1.guild, timestamp);
 

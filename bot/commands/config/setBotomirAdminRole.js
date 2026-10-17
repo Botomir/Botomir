@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { sendMessage, lookupRoleName } = source('bot/utils/util');
+const { sendMessage, lookupRoleName } = require('../../utils/util');
 
 function setBotomirAdminRole(message, args, config) {
     const roleName = args.join(' ');

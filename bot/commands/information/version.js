@@ -1,7 +1,6 @@
-const source = require('rfr');
+const { version } = require('../../../package.json');
+const { sendMessage } = require('../../utils/util');
 
-const { version } = source('package');
-const { sendMessage } = source('bot/utils/util');
 const commit = (process.env.VCS_REF || 'unknown').slice(0, 7);
 
 function versionCommand(message) {

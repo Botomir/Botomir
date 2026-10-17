@@ -1,8 +1,7 @@
-const source = require('rfr');
 const { Events, EmbedBuilder } = require('discord.js');
 
-const { sendMessage, extractMessageLink } = source('bot/utils/util');
-const logger = source('bot/utils/logger');
+const { sendMessage, extractMessageLink } = require('../utils/util');
+const logger = require('../utils/logger');
 
 function messageLink(message) {
     if (message.guild === null) return;

@@ -1,8 +1,6 @@
-const source = require('rfr');
-
-const logger = source('bot/utils/logger');
-const { sendMessage } = source('bot/utils/util');
-const Bot = source('bot');
+const logger = require('../../bot/utils/logger');
+const { sendMessage } = require('../../bot/utils/util');
+const Bot = require('../../bot');
 
 function handleScheduleMessage(job) {
     const { serverID, channelID, message } = job.attrs.data;

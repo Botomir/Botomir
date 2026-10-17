@@ -1,10 +1,9 @@
-const source = require('rfr');
 const _ = require('lodash');
 
-const { redditPost } = source('bot/utils/reddit');
-const { Statistics, EventTypes } = source('models/statistics');
+const { redditPost } = require('../../utils/reddit');
+const { Statistics, EventTypes } = require('../../../models/statistics');
 
-const logger = source('bot/utils/logger');
+const logger = require('../../utils/logger');
 
 function memeCommand(message, args, config) {
     return redditPost(message, _.sample(config.memeSubs))

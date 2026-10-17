@@ -1,15 +1,21 @@
-const source = require('rfr');
+const Bot = require('../../bot');
+const { Settings } = require('../../models/settings');
+const { textChannels } = require('../../bot/utils/util');
 
-const Bot = source('bot');
-
-const { Settings } = source('models/settings');
+// guilds that both the logged in user and the bot are members of
+function sharedGuilds(user) {
+    const userGuildIDs = new Set(user.guildIDs ?? []);
+    return Bot.client.guilds.cache.filter((guild) => userGuildIDs.has(guild.id));
+}
 
 function settingsMiddleware(req, res, next) {
-    if (!req.params.serverID || !req.user.guilds.find((g) => g.id === req.params.serverID)) {
+    const { serverID } = req.params;
+
+    if (!serverID || !req.user.guildIDs?.includes(serverID)) {
         return res.redirect('/settings');
     }
 
-    const guild = Bot.client.guilds.cache.get(req.params.serverID);
+    const guild = Bot.client.guilds.cache.get(serverID);
     if (!guild) {
         return next({
             status: 500,
@@ -18,6 +24,25 @@ function settingsMiddleware(req, res, next) {
     }
 
     req.guild = guild;
+    return next();
+}
+
+// only members with the server's botomir admin role may change things
+async function requireBotAdmin(req, res, next) {
+    const [member, config] = await Promise.all([
+        req.guild.members.fetch({
+            user: req.user.id, force: true,
+        }),
+        Settings.getServerSettings(req.guild.id),
+    ]);
+
+    if (!member.roles.cache.some((r) => r.name === config.botAdminRole)) {
+        return next({
+            status: 403, message: 'not authorized',
+        });
+    }
+
+    req.serverConfig = config;
     return next();
 }
 
@@ -34,57 +59,43 @@ const ServerSettingsController = {
 const SettingsController = {
     get(req, res) {
         res.render('settings', {
-            servers: req.user.guilds,
+            servers: sharedGuilds(req.user).map((g) => ({
+                id: g.id,
+                name: g.name,
+            })),
         });
     },
 };
 
 // configure the settings for the specific server
 const ConfigController = {
-    get(req, res, next) {
-        const { guild } = req;
-        let user;
-        return guild.members.fetch({
-            user: req.user.id, force: true,
-        })
-            .then((member) => {
-                user = member;
-                return Settings.getServerSettings(guild.id);
-            })
-            .then((config) => {
-                const canManage = user.roles.cache.find((r) => r.name === config.botAdminRole);
+    get(req, res) {
+        const { guild, serverConfig: config } = req;
 
-                if (!canManage) {
-                    return next({
-                        status: 403, message: 'not authorized',
-                    });
-                }
-
-                return res.render('configure', {
-                    guildName: guild.name,
-                    channels: guild.channels.cache.filter((c) => c.type === 'GUILD_TEXT').map((c) => ({
-                        name: c.name,
-                        id: c.id,
-                        isMusic: config.musicChannelID === c.id,
-                    })),
-                    roles: guild.roles.cache.filter((r) => r.name !== '@everyone').map((c) => ({
-                        name: c.name,
-                        id: c.id,
-                        isAdmin: config.botAdminRole === c.name,
-                        assignable: !config.unassignableRoles.includes(c.name),
-                    })),
-                    commands: Bot.client.commands.map((c) => ({
-                        name: c.name,
-                        enabled: !config.disabledCommands.includes(c.name),
-                    })),
-                    config: config.toAPI(),
-                });
-            });
+        res.render('configure', {
+            guildName: guild.name,
+            channels: textChannels(guild).map((c) => ({
+                ...c,
+                isMusic: config.musicChannelID === c.id,
+            })),
+            roles: guild.roles.cache.filter((r) => r.name !== '@everyone').map((c) => ({
+                name: c.name,
+                id: c.id,
+                isAdmin: config.botAdminRole === c.name,
+                assignable: !config.unassignableRoles.includes(c.name),
+            })),
+            commands: Bot.client.commands.map((c) => ({
+                name: c.name,
+                enabled: !config.disabledCommands.includes(c.name),
+            })),
+            config: config.toAPI(),
+        });
     },
 };
 
 module.exports = {
     settingsMiddleware,
+    requireBotAdmin,
     SettingsController,
     ConfigController,
     ServerSettingsController,

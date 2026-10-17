@@ -1,72 +1,75 @@
-const source = require('rfr');
 const { Events } = require('discord.js');
 
-const { Settings } = source('models/settings');
-const { sendMessage } = source('bot/utils/util');
-const { Statistics, EventTypes } = source('models/statistics');
-const { CommandDoesNotExistError } = source('bot/errors');
+const { Settings } = require('../../models/settings');
+const { findCommand, sendMessage } = require('../utils/util');
+const { Statistics, EventTypes } = require('../../models/statistics');
 
-const logger = source('bot/utils/logger');
+const logger = require('../utils/logger');
 
-function commandHandler(message) {
+function recordCommandUsage(guildID, commandName) {
+    return new Statistics()
+        .setGuild(guildID)
+        .setEvent(EventTypes.COMMAND_EXECUTED)
+        .setDetails(commandName)
+        .save();
+}
+
+async function runCommand(message, config) {
+    const prefix = config.commandPrefix;
+    if (!message.content.startsWith(prefix)) return null;
+
+    const args = message.content.slice(prefix.length).trim().split(/ +/);
+    const commandName = args.shift().toLowerCase();
+
+    if (commandName === '') return null;
+
+    const command = findCommand(message.client.commands, commandName);
+
+    // unknown commands are ignored so the prefix can be shared with other bots
+    if (!command) {
+        logger.debug(`command ${commandName} does not exist`);
+        return null;
+    }
+
+    if (config.disabledCommands.includes(command.name)) {
+        return sendMessage(message.channel, `${commandName} is not allowed on this server, `
+                    + 'contact one of the server admins if you think this is a mistake.');
+    }
+
+    if (command.args && args.length < command.args) {
+        let reply = `You didn't provide enough arguments, ${message.author.toString()}!`;
+
+        if (command.usage) {
+            reply += `\nThe proper usage would be: \`${prefix}${command.name} ${command.usage}\``;
+        }
+
+        return sendMessage(message.channel, reply);
+    }
+
+    const isBotAdmin = message.member.roles.cache.some((r) => r.name === config.botAdminRole);
+    if (command.botAdmin && !isBotAdmin) {
+        return sendMessage(message.channel, `You must have the ${config.botAdminRole} to use this command!`);
+    }
+
+    await command.execute(message, args, config);
+    return recordCommandUsage(message.guild.id, command.name);
+}
+
+async function commandHandler(message) {
     if (message.guild === null || message.author.bot) return;
 
-    const { commands } = message.client;
-    Settings.getServerSettings(message.guild.id)
-        .then((config) => {
-            const prefix = config.commandPrefix;
-            if (!message.content.startsWith(prefix)) return null;
-
-            const args = message.content.slice(prefix.length).trim().split(/ +/);
-            const commandName = args.shift().toLowerCase();
-
-            // do nothing if there is no command
-            if (commandName === '') return null;
-
-            const command = commands.get(commandName)
-                            || commands.find((c) => c.aliases && c.aliases.includes(commandName));
-
-            if (!command) throw new CommandDoesNotExistError(commandName);
-
-            if (config.disabledCommands.includes(command.name)) {
-                return sendMessage(message.channel, `${commandName} is not allowed on this server, `
-                            + 'contact one of the server admins if you think this is a mistake.');
-            }
-
-            if (command.args && args.length < command.args) {
-                let reply = `You didn't provide enough arguments, ${message.author.toString()}!`;
-
-                if (command.usage) {
-                    reply += `\nThe proper usage would be: \`${prefix}${command.name} ${command.usage}\``;
-                }
-
-                return sendMessage(message.channel, reply);
-            }
-
-            const roleNames = message.member.roles.cache.map((r) => r.name);
-
-            if (command.botAdmin && !roleNames.includes(config.botAdminRole)) {
-                const reply = `You must have the ${config.botAdminRole} to use this command!`;
-                return sendMessage(message.channel, reply);
-            }
-
-            command.execute(message, args, config);
-            return new Statistics()
-                .setGuild(message.guild.id)
-                .setEvent(EventTypes.COMMAND_EXECUTED)
-                .setDetails(command.name)
-                .save();
-        })
-        .catch((err) => {
-            logger.error(err);
-            if (err instanceof CommandDoesNotExistError === false) {
-                sendMessage(message.channel, 'There was an error trying to execute that command!');
-            }
-        });
+    try {
+        const config = await Settings.getServerSettings(message.guild.id);
+        await runCommand(message, config);
+    } catch (err) {
+        logger.error(err);
+        await sendMessage(message.channel, 'There was an error trying to execute that command!');
+    }
 }
 
 module.exports = {
     name: Events.MessageCreate,
     once: false,
     execute: commandHandler,
+    recordCommandUsage,
 };

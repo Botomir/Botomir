@@ -1,9 +1,8 @@
-const source = require('rfr');
 const moment = require('moment-timezone');
 
-const logger = source('bot/utils/logger');
-const { sendMessage } = source('bot/utils/util');
-const agenda = source('scheduler');
+const logger = require('../../utils/logger');
+const { sendMessage } = require('../../utils/util');
+const agenda = require('../../../scheduler');
 
 // takes a crontab formatted string 6+ arguments, first
 function remindHandler(message, args, config) {

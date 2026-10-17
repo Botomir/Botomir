@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { getRandomComic, getNewestComic, getComic } = source('bot/utils/xkcd');
+const { getRandomComic, getNewestComic, getComic } = require('../bot/utils/xkcd');
 
 describe('xkcd comic api', () => {
     test('random success', () => {

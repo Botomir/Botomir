@@ -1,9 +1,8 @@
+const { setTimeout: sleep } = require('timers/promises');
 /* eslint-disable no-underscore-dangle */
 
 const mongoose = require('mongoose');
-const source = require('rfr');
-
-const { Audit, Events } = source('models/audit');
+const { Audit, Events } = require('../models/audit');
 
 const fields = {
     guild: '788091112476770353',
@@ -446,7 +445,7 @@ describe('Audit database', () => {
             .setEvent(Events.MESSAGE_DELETED)
             .setDetails('some cool details');
 
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
 
         const auditEvent2 = new Audit()
             .setGuild(fields.guild)

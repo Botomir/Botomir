@@ -1,13 +1,11 @@
 const _ = require('lodash');
-const source = require('rfr');
-
 const { Events } = require('discord.js');
 
-const { sendMessage } = source('bot/utils/util');
-const logger = source('bot/utils/logger');
+const { sendMessage } = require('../utils/util');
+const logger = require('../utils/logger');
 
-const { Responses } = source('models/responses');
-const { Statistics, EventTypes } = source('models/statistics');
+const { Responses } = require('../../models/responses');
+const { Statistics, EventTypes } = require('../../models/statistics');
 
 const badBotRegex = /[Bb][Aa][Dd]\s+[Bb][Oo][Tt]/;
 

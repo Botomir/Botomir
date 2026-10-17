@@ -1,13 +1,12 @@
-const source = require('rfr');
 const parse = require('parse-duration').default;
 
-const { createPlaylist, addTracksToPlaylist } = source('bot/spotify/spotifyApi');
+const { createPlaylist, addTracksToPlaylist } = require('../../spotify/spotifyApi');
 
-const { sendMessage } = source('bot/utils/util');
-const { Song } = source('models/song');
-const { Statistics, EventTypes } = source('models/statistics');
+const { sendMessage } = require('../../utils/util');
+const { Song } = require('../../../models/song');
+const { Statistics, EventTypes } = require('../../../models/statistics');
 
-const logger = source('bot/utils/logger');
+const logger = require('../../utils/logger');
 
 // return a sorted array of (author, num tracks) contribution pairs
 function generateContributions(tracks) {

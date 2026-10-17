@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
+const { sendMessage } = require('../../utils/util');
 
 const keebEmbed = {
     color: 0x0099ff,

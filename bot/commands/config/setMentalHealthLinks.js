@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
+const { sendMessage } = require('../../utils/util');
 
 function generateMappings(text) {
     const mappingRegex = /^\s*([^:]+)\s*:\s*(.*)\s*$/;

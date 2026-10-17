@@ -1,10 +1,9 @@
 /* eslint-disable no-underscore-dangle */
 
 const mongoose = require('mongoose');
-const source = require('rfr');
 require('jest-extended');
 
-const { Settings } = source('models/settings');
+const { Settings } = require('../models/settings');
 
 const fields = {
     guild: '788091112476770353',

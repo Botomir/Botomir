@@ -1,8 +1,7 @@
-const source = require('rfr');
 const { Events } = require('discord.js');
 
-const logger = source('bot/utils/logger');
-const Message = source('models/message');
+const logger = require('../utils/logger');
+const Message = require('../../models/message');
 
 function databaseHandler(oldM, newM) {
     let oldMessage;

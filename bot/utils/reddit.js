@@ -1,8 +1,7 @@
-const source = require('rfr');
 const { memeAsync: reddit } = require('memejs');
 
-const { sendMessage } = source('bot/utils/util');
-const logger = source('bot/utils/logger');
+const { sendMessage } = require('./util');
+const logger = require('./logger');
 
 function createRedditEmbed(title, url) {
     return {

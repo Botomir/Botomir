@@ -14,4 +14,5 @@ if [ ! -f "$DICTIONARY_FILE" ]; then
     mv "$DIR_NAME/english3.txt" "$DICTIONARY_FILE"
 fi
 
-node app.js
+# exec so node gets SIGTERM directly and can shut down cleanly
+exec node app.js

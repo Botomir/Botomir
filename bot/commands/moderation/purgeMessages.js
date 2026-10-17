@@ -1,10 +1,8 @@
-const source = require('rfr');
+const { sendMessage } = require('../../utils/util');
+const { Statistics, EventTypes } = require('../../../models/statistics');
+const { Audit, Events } = require('../../../models/audit');
 
-const { sendMessage } = source('bot/utils/util');
-const { Statistics, EventTypes } = source('models/statistics');
-const { Audit, Events } = source('models/audit');
-
-const logger = source('bot/utils/logger');
+const logger = require('../../utils/logger');
 
 function auditDelete(message, isSuccess, details) {
     let event = new Audit()

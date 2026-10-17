@@ -1,6 +1,6 @@
-const source = require('rfr');
 const fs = require('fs');
 const os = require('os');
+const path = require('path');
 const { Agenda, InMemoryNotificationChannel } = require('agenda');
 const { MongoBackend } = require('@agendajs/mongo-backend');
 
@@ -15,7 +15,11 @@ const agenda = new Agenda({
 agenda.name(`${os.hostname()}-${process.pid}`);
 agenda.processEvery('5 minute');
 
-const jobs = fs.readdirSync('./scheduler/jobs');
-jobs.forEach((file) => source(`scheduler/jobs/${file}`)(agenda));
+const JOBS_DIR = path.join(__dirname, 'jobs');
+
+fs.readdirSync(JOBS_DIR)
+    .filter((file) => file.endsWith('.js'))
+    // eslint-disable-next-line global-require, import/no-dynamic-require
+    .forEach((file) => require(path.join(JOBS_DIR, file))(agenda));
 
 module.exports = agenda;

@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { redditPost } = source('bot/utils/reddit');
+const { redditPost } = require('../../utils/reddit');
 
 function redditCommand(message, args) {
     redditPost(message, args[0]);

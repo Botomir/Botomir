@@ -1,9 +1,7 @@
-const source = require('rfr');
-
 const { Events } = require('discord.js');
 
-const logger = source('bot/utils/logger');
-const { Settings } = source('models/settings');
+const logger = require('../utils/logger');
+const { Settings } = require('../../models/settings');
 
 function fetchGuildInfo(client, guildID) {
     client.guilds.fetch(guildID)

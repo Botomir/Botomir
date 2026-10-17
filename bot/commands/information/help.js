@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
+const { findCommand, sendMessage } = require('../../utils/util');
 
 const helpEmbeded = {
     color: 0x0099ff,
@@ -131,8 +129,7 @@ function helpCommand(message, args, config) {
         return helpAdmin(message, commands, config);
     }
 
-    const command = commands.get(name)
-        || commands.find((c) => c.aliases && c.aliases.includes(name));
+    const command = findCommand(commands, name);
 
     if (command) return helpSpecific(message, command, config);
 

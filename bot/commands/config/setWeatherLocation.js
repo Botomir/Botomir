@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
+const { sendMessage } = require('../../utils/util');
 
 function setDefaultWeatherLocation(message, args, config) {
     return config.setWeatherLocation(args.join(' ')).save()

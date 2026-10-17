@@ -1,14 +1,11 @@
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
+const { findCommand, sendMessage } = require('../../utils/util');
 
 function disableCommand(message, args, config) {
     const commandName = args[0].toLowerCase();
 
     const { commands } = message.client;
 
-    const command = commands.get(commandName)
-        || commands.find((c) => c.aliases && c.aliases.includes(commandName));
+    const command = findCommand(commands, commandName);
 
     if (!command) return sendMessage(message.channel, `The command \`${commandName}\` does not exist.`);
 

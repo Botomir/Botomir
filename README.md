@@ -1,7 +1,4 @@
-![Node.js CI testing](https://github.com/Botomir/botomir/workflows/testing/badge.svg)
-![Node.js CI linter](https://github.com/Botomir/botomir/workflows/linter/badge.svg)
-![David](https://img.shields.io/david/Botomir/botomir?style=plastic)
-![David](https://img.shields.io/david/dev/Botomir/botomir?style=plastic)
+![CI](https://github.com/Botomir/botomir/actions/workflows/ci.yml/badge.svg)
 ![Lines of code](https://img.shields.io/tokei/lines/github/Botomir/botomir?style=plastic)
 ![Docker Pulls](https://img.shields.io/docker/pulls/marshallasch/botomir?style=plastic)
 ![GitHub](https://img.shields.io/github/license/Botomir/botomir?style=plastic)

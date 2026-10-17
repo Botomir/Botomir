@@ -1,9 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 
 const mongoose = require('mongoose');
-const source = require('rfr');
-
-const { Message } = source('models/message');
+const { Message } = require('../models/message');
 
 const fields = {
     guild: '788091112476770353',

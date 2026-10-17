@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
+const { sendMessage } = require('../../utils/util');
 
 function makeAssignableCommand(message, args, config) {
     return config.removeUnassignable(args.join(' '))

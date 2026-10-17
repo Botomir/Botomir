@@ -1,13 +1,12 @@
 const { Client, GatewayIntentBits, Partials, Events } = require('discord.js');
 
-const fs = require('fs');
+const { sendEventMessage } = require('./utils/util');
+const { loadCommands, loadEvents } = require('./loader');
 
-const source = require('rfr');
+const logger = require('./utils/logger');
 
-const { sendEventMessage } = source('bot/utils/util');
-
-const logger = source('bot/utils/logger');
-
+// MessageContent and GuildMembers are privileged intents, they must also be
+// enabled in the Discord developer portal (Bot -> Privileged Gateway Intents)
 const client = new Client({
     partials: [Partials.Channel, Partials.Message, Partials.Reaction],
     intents: [
@@ -19,43 +18,25 @@ const client = new Client({
     ],
 });
 
-// setup event handlers
-const eventFiles = fs.readdirSync('./bot/events').filter((file) => file.endsWith('.js'));
+loadCommands(client);
+loadEvents(client);
 
-eventFiles.forEach((file) => {
-    const event = source(`bot/events/${file}`);
-    if (event.once) {
-        client.once(event.name, (...args) => {
-            logger.silly(`event ${event.name} is being handled`);
-            event.execute(...args, client);
-        });
-    } else {
-        client.on(event.name, (...args) => {
-            logger.silly(`event ${event.name} is being handled by ${file}`);
-            event.execute(...args, client);
-        });
-    }
-});
-
-// joined a server
 client.on(Events.GuildCreate, (guild) => {
     logger.info(`Joined a new guild: ${guild.name}`);
     sendEventMessage(client, `Botomir has joined the \`${guild.name}\` server!! We are now in ${client.guilds.cache.size} servers`);
 });
 
-// removed from a server
 client.on(Events.GuildDelete, (guild) => {
     logger.info(`removed from a guild: ${guild.name}`);
     sendEventMessage(client, `Botomir has left \`${guild.name}\` :cry:  We are now in ${client.guilds.cache.size} servers`);
 });
 
+// discord.js reconnects on its own, so just surface the problem
 client.on(Events.Error, (err) => {
-    logger.error(`bot encountered error {${err}}`);
-    logger.error(err);
+    logger.error('bot encountered error', err);
     sendEventMessage(client, `Oh no something went wrong!!! {${err}}`);
-
-    logger.warn('attempting to login to discord again');
-    client.login(process.env.DISCORD_TOKEN).then(() => logger.info('Login successful'));
 });
+
+client.on(Events.Warn, (msg) => logger.warn(msg));
 
 exports.client = client;

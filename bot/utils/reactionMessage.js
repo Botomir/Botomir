@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { lookupRoleName } = source('bot/utils/util');
+const { lookupRoleName } = require('./util');
 
 function generateMessageContent(header, mappings) {
     return mappings.reduce((acc, m) => `${acc}\n${m.emoji} : \`${m.label}\``, `${header}\n`);

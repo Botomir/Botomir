@@ -26,3 +26,6 @@ Procfile
 # docker files
 Dockerfile
 .dockerignore
+
+# build output
+dist

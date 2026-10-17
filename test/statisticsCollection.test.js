@@ -1,9 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 
 const mongoose = require('mongoose');
-const source = require('rfr');
-
-const { Statistics, EventTypes } = source('models/statistics');
+const { Statistics, EventTypes } = require('../models/statistics');
 
 const guild1 = '788091112476770353';
 const guild2 = '698257589716123781';

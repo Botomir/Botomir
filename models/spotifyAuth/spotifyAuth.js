@@ -2,11 +2,9 @@
 /* eslint-disable camelcase */
 
 const mongoose = require('mongoose');
-const source = require('rfr');
-
 const schema = require('./schema');
 
-const logger = source('bot/utils/logger');
+const logger = require('../../bot/utils/logger');
 
 const SpotifyAuth = mongoose.model('spotifyAuth', schema);
 

@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
+const { sendMessage } = require('../../utils/util');
 
 function setPlaylistDescriptionCommand(message, args, config) {
     return config.setPlaylistDescription(args.join(' '))

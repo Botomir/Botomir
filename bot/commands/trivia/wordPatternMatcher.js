@@ -1,10 +1,9 @@
-const source = require('rfr');
 const fs = require('fs');
 const readline = require('readline');
 const Stream = require('stream');
 
-const { sendMessage } = source('bot/utils/util');
-const logger = source('bot/utils/logger');
+const { sendMessage } = require('../../utils/util');
+const logger = require('../../utils/logger');
 
 const searchStream = (filename, text) => new Promise((resolve) => {
     const inStream = fs.createReadStream(filename);

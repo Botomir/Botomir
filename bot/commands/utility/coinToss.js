@@ -1,8 +1,6 @@
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
-
 const random = require('random').default;
+
+const { sendMessage } = require('../../utils/util');
 
 const uniformBoolean = random.uniformBoolean();
 

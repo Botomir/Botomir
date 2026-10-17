@@ -1,8 +1,6 @@
-const source = require('rfr');
-
 const random = require('random').default;
 
-const { sendMessage } = source('bot/utils/util');
+const { sendMessage } = require('../../utils/util');
 
 const diceRegex = /^([0-9]*)d([0-9]{0,3})([+-][0-9]+)?$/;
 

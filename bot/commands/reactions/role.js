@@ -1,7 +1,5 @@
-const source = require('rfr');
-
-const { sendMessage, lookupRoleName } = source('bot/utils/util');
-const { changeRole, Mode } = source('bot/roles/roles');
+const { sendMessage, lookupRoleName } = require('../../utils/util');
+const { changeRole, Mode } = require('../../roles/roles');
 
 function addRoleCommand(message, args, config) {
     const roleName = args.join(' ');

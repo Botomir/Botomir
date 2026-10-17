@@ -1,7 +1,5 @@
-const source = require('rfr');
-
-const { sendMessage, lookupRoleName, getMember } = source('bot/utils/util');
-const { changeRole, Mode } = source('bot/roles/roles');
+const { sendMessage, lookupRoleName, getMember } = require('../../utils/util');
+const { changeRole, Mode } = require('../../roles/roles');
 
 function revokeRoleCommand(message, args, config) {
     const memberText = args.shift();
