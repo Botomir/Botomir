@@ -12,7 +12,10 @@ function safeRedirectPath(path) {
 
     const origin = 'http://botomir.invalid';
     const url = new URL(path, origin);
-    return url.origin === origin ? `${url.pathname}${url.search}` : '/';
+    if (url.origin !== origin) return '/';
+
+    // dot segments can normalise to a protocol relative path ('/.//host' -> '//host')
+    return `${url.pathname.replace(/^[/\\]+/, '/')}${url.search}`;
 }
 
 async function discordGet(endpoint, accessToken) {

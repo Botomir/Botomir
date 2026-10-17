@@ -65,6 +65,8 @@ test('safeRedirectPath only allows same-site paths', () => {
     expect(safeRedirectPath('//evil.example')).toBe('/');
     expect(safeRedirectPath('/\\evil.example')).toBe('/');
     expect(safeRedirectPath('/\t/evil.example')).toBe('/');
+    expect(safeRedirectPath('/.//evil.example')).toBe('/evil.example');
+    expect(safeRedirectPath('/%2e//evil.example')).toBe('/evil.example');
     expect(safeRedirectPath('https://evil.example')).toBe('/');
     expect(safeRedirectPath(undefined)).toBe('/');
 });
