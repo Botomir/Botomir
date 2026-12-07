@@ -1,7 +1,7 @@
 module.exports = {
     mongodbMemoryServerOptions: {
         binary: {
-            version: '7.0.14',
+            version: '8.0.38',
         },
         autoStart: false,
         instance: {
