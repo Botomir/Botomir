@@ -101,8 +101,8 @@ Then check these two things in every server:
    mongosh "$DATABASE_URL" --eval 'db.sessions.drop()'
    ```
 
-3. Restart the container or process. Startup now runs in this order: MongoDB, then the scheduler,
-   then the Discord login, then the HTTP server. A failure at any step exits with a clear log line
+3. Restart the container or process. Startup now runs in this order: MongoDB, then the Discord login (waiting until the
+   client is ready), then the scheduler, then the HTTP server. A failure at any step exits with a clear log line
    instead of half-starting.
 
 ### 6. Verify
