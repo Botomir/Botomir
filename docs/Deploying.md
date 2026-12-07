@@ -141,8 +141,18 @@ server.
      --format '{{index .Config.Labels "org.opencontainers.image.revision"}}'
    ```
 
-   Optional: push a `v3.0.0` tag. The workflow then also publishes `:3.0.0` and `:3.0`, which gives
-   you a fixed tag to roll back to later.
+   Every main build is also tagged `:sha-<short sha>`, a fixed tag to roll back to.
+
+4. Tag the release on the merge commit. The `deployment` environment must allow `v*` tags
+   (Settings → Environments → deployment → Deployment branches and tags), or the tag build is rejected.
+
+   ```bash
+   git fetch origin
+   git tag -a v3.0.0 origin/main -m 'Botomir 3.0.0'
+   git push origin v3.0.0
+   ```
+
+   The tag build publishes `:3.0.0`, `:3.0` and `:latest`.
 
 ### 8. Pull and restart
 
