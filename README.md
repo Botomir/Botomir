@@ -123,7 +123,7 @@ In order to use any of the bot configuration commands you must have the role `bo
 - You can specify a different schema or database under `lib/database`.
 
 #### Deployment
-- This app is deployed to the hobby tier of Heroku. Available 24/7.
+- Botomir is published to DockerHub as `marshallasch/botomir` on every merge to `main`; see [docs/Deploying.md](docs/Deploying.md).
 
 #### Configurations
 - You can specify a string for the command prompt.
