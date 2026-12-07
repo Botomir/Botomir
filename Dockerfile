@@ -1,4 +1,4 @@
-FROM node:24 AS BUILD
+FROM node:26 AS BUILD
 
 WORKDIR /usr/src/app
 
@@ -11,7 +11,7 @@ ARG VCS_REF='unknown'
 ENV VCS_REF=$VCS_REF
 RUN npm run build
 
-FROM node:24
+FROM node:26
 
 LABEL org.opencontainers.version="v1.0.0"
 

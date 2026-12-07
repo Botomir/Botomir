@@ -36,7 +36,7 @@
   },
   "homepage": "https://github.com/Botomir/Botomir#readme",
   "engines": {
-    "node": ">=24"
+    "node": ">=26.14.0"
   },
   "dependencies": {
     "@agendajs/mongo-backend": "4.0.5",
@@ -49,7 +49,7 @@
     "dotenv": "18.0.10",
     "emoji-regex": "11.0.0",
     "express": "5.3.0",
-    "express-handlebars": "9.0.6",
+    "express-handlebars": "10.0.1",
     "express-session": "1.19.0",
     "handlebars": "4.7.10",
     "helmet": "8.3.0",
