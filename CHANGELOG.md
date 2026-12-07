@@ -4,6 +4,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - unreleased
+### Breaking / upgrade notes
+Follow [docs/Deploying.md](docs/Deploying.md) to upgrade an existing deployment.
+- requires Node 26 (`engines.node >=26.14.0`); the Docker image is built on `node:26`
+- requires MongoDB 9.0; existing 5.0 data must be stepped through 6.0, 7.0 and 8.0 first (`scripts/upgrade-mongo.sh`)
+- the app refuses to start unless `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DATABASE_URL`, `BASE_URL` and `SESSION_SECRET` are set
+- the bot invite now asks for permissions `469888064` (adds View Channels, drops Manage Server and Manage Channels); existing servers have to re-authorise, see [docs/ReconnectingDiscord.md](docs/ReconnectingDiscord.md)
+- the Server Members and Message Content privileged intents must be enabled
+- the dashboard session format changed; drop the `sessions` collection
+- the Docker image no longer has an entrypoint script or a `/config` volume; the dictionary is built in at `/usr/share/botomir/words.txt`
+
+### Added
+- `scripts/upgrade-mongo.sh` to upgrade a compose deployment's MongoDB volume from 5.0 to 9.0, with a dump first, idempotent steps and `--dry-run`
+- `docs/Deploying.md` operator runbook and `docs/ReconnectingDiscord.md` Discord reconnect guide
+- `npm run dictionary` to download the `missing-letters` word list for non-Docker runs
+- OAuth `state` check on the dashboard login
+- GitHub webhook signatures are verified (HMAC over the raw body)
+
+### Changed
+- moved to Node 26, Express 5, mongoose 9 / MongoDB driver 7, agenda 6, discord.js 14.28, express-handlebars 10 and the latest versions of the other dependencies (#426)
+- dashboard login uses Discord API v10 via `passport-oauth2` instead of `passport-discord`; sessions only store ids
+- the invite link is built server side with least-privilege permissions
+- startup runs in order (MongoDB, Discord login, scheduler, HTTP server) and exits with a clear error if any step fails; `SIGINT`/`SIGTERM` shut everything down cleanly
+- the scheduler starts after Discord is ready, and scheduled jobs fail loudly when their server or channel is gone instead of silently completing
+- webhook routes require the server's Botomir admin role and validate the target channel
+- the dictionary is downloaded and checksum-verified when the Docker image is built instead of at container startup
+- CI runs `lint` and `test` as one reusable workflow that the DockerHub publish job depends on
+- docker compose and the test database use MongoDB 9.0
+
+### Fixed
+- post-login redirect can no longer be pointed at another host
+- server settings showed an empty channel list
+- `/logout`, the Spotify token refresh crashing the process, `/statistics` never responding on error, the nickname permission check, and the agenda instance name
+
+### Removed
+- leftover Heroku configuration
+- the manual Discord re-login on client errors (discord.js reconnects on its own)
+
 ## [Latest]
 ### Added
 - added support for the bot to be on multiple discord servers
