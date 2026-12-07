@@ -78,6 +78,11 @@ $ docker run -p 80:8300 \
     marshallasch/botomir
 ```
 
+#### Deploying / upgrading
+
+To upgrade a production deployment (including the 3.0 move to MongoDB 9.0), follow
+[docs/Deploying.md](docs/Deploying.md).
+
 #### Stopping the container
 
 The Botomir Docker container can be stopped using the `SIGTERM` signal:
