@@ -68,7 +68,10 @@ function log(level, message, ...rest) {
 
     if (rest.length > 0) {
         msg = rest.reduce((acc, arg) => {
-            const str = typeof arg === 'string' ? arg : JSON.stringify(arg, null, 2);
+            let str;
+            if (arg instanceof Error) str = arg.stack;
+            else if (typeof arg === 'string') str = arg;
+            else str = JSON.stringify(arg, null, 2);
             return `${acc} ${str}`;
         }, msg);
     }

@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const logger = source('bot/utils/logger');
+const logger = require('../bot/utils/logger');
 
 function logErrors(err, req, res, next) {
     logger.error(err);

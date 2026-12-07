@@ -1,7 +1,3 @@
-require('dotenv').config({
-    quiet: true,
-});
-const source = require('rfr');
 const express = require('express');
 
 const HomeController = require('./controllers/homeController');
@@ -9,7 +5,13 @@ const DocsController = require('./controllers/docsController');
 const StatisticsController = require('./controllers/statisticsController');
 const SpotifyController = require('./controllers/spotifyController');
 const AboutController = require('./controllers/aboutController');
-const { settingsMiddleware, SettingsController, ConfigController, ServerSettingsController } = require('./controllers/settingsController');
+const {
+    settingsMiddleware,
+    requireBotAdmin,
+    SettingsController,
+    ConfigController,
+    ServerSettingsController,
+} = require('./controllers/settingsController');
 const { WebhookController, WebhookNewController, HookHandlerController } = require('./controllers/webhookController');
 const {
     catchNotFound,
@@ -18,17 +20,17 @@ const {
     errorHandler,
 } = require('./errorHandler');
 
-const logger = source('bot/utils/logger');
+const logger = require('../bot/utils/logger');
 
-const router = express();
-
-// express 5 defaults to the 'simple' query parser, keep the express 4 behaviour
-router.set('query parser', 'extended');
+const router = express.Router();
 
 function checkAuth(req, res, next) {
     if (req.isAuthenticated()) return next();
 
-    res.cookie('redirect_uri', req.path);
+    res.cookie('redirect_uri', req.originalUrl, {
+        httpOnly: true,
+        sameSite: 'lax',
+    });
     return res.redirect('/login');
 }
 
@@ -51,11 +53,13 @@ router.get('/hooks/custom/:hookID', HookHandlerController.custom);
 
 router.get('/settings', checkAuth, SettingsController.get);
 router.get('/settings/:serverID', checkAuth, settingsMiddleware, ServerSettingsController.get);
-router.get('/settings/:serverID/configure', checkAuth, settingsMiddleware, ConfigController.get);
-router.post('/settings/:serverID/configure', checkAuth, settingsMiddleware, notImplemented);
-router.get('/settings/:serverID/webhooks', checkAuth, settingsMiddleware, WebhookController.get);
-router.get('/settings/:serverID/webhooks/new', checkAuth, settingsMiddleware, WebhookNewController.get);
-router.post('/settings/:serverID/webhooks/new', checkAuth, settingsMiddleware, WebhookNewController.post);
+
+const serverAdmin = [checkAuth, settingsMiddleware, requireBotAdmin];
+router.get('/settings/:serverID/configure', serverAdmin, ConfigController.get);
+router.post('/settings/:serverID/configure', serverAdmin, notImplemented);
+router.get('/settings/:serverID/webhooks', serverAdmin, WebhookController.get);
+router.get('/settings/:serverID/webhooks/new', serverAdmin, WebhookNewController.get);
+router.post('/settings/:serverID/webhooks/new', serverAdmin, WebhookNewController.post);
 
 router.get('/info', (req, res, next) => {
     next({

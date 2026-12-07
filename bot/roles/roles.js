@@ -1,8 +1,6 @@
-const source = require('rfr');
+const { Statistics, EventTypes } = require('../../models/statistics');
 
-const { Statistics, EventTypes } = source('models/statistics');
-
-const logger = source('bot/utils/logger');
+const logger = require('../utils/logger');
 
 const Mode = Object.freeze({
     ADD: 'added',

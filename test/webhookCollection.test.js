@@ -1,9 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 
 const mongoose = require('mongoose');
-const source = require('rfr');
-
-const { Webhook } = source('models/webhook');
+const { Webhook } = require('../models/webhook');
 
 const fields = {
     guild: '788091112476770353',

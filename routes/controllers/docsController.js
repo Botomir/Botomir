@@ -1,17 +1,19 @@
-const source = require('rfr');
 const MarkdownIt = require('markdown-it');
 const fs = require('fs');
+const path = require('path');
 
-const Bot = source('bot');
+const Bot = require('../../bot');
 
 const md = new MarkdownIt();
 
-const gettingStartedMD = fs.readFileSync('docs/GettingStarted.md', 'utf-8');
-const configurationsMD = fs.readFileSync('docs/Configurations.md', 'utf-8');
-const roleReactionsMD = fs.readFileSync('docs/RoleReactions.md', 'utf-8');
-const spotifyPluginMD = fs.readFileSync('docs/SpotifyPlugin.md', 'utf-8');
-const gettingHelpMD = fs.readFileSync('docs/GettingHelp.md', 'utf-8');
-const webhooksMD = fs.readFileSync('docs/webhooks.md', 'utf-8');
+const readDoc = (file) => fs.readFileSync(path.join(__dirname, '../../docs', file), 'utf-8');
+
+const gettingStartedMD = readDoc('GettingStarted.md');
+const configurationsMD = readDoc('Configurations.md');
+const roleReactionsMD = readDoc('RoleReactions.md');
+const spotifyPluginMD = readDoc('SpotifyPlugin.md');
+const gettingHelpMD = readDoc('GettingHelp.md');
+const webhooksMD = readDoc('webhooks.md');
 
 const gettingStarted = md.render(gettingStartedMD);
 const configurations = md.render(configurationsMD);

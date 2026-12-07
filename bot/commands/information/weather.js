@@ -1,9 +1,8 @@
-const source = require('rfr');
 const weather = require('weather-promise');
 
-const { sendMessage } = source('bot/utils/util');
+const { sendMessage } = require('../../utils/util');
 
-const logger = source('bot/utils/logger');
+const logger = require('../../utils/logger');
 
 function weatherEmbedMessage(result) {
     return {

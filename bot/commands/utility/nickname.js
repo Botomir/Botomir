@@ -1,8 +1,6 @@
 const { PermissionFlagsBits } = require('discord.js');
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
-const logger = source('bot/utils/logger');
+const { sendMessage } = require('../../utils/util');
+const logger = require('../../utils/logger');
 
 function setNickname(user, nickname) {
     user.setNickname(nickname)

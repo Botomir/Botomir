@@ -1,13 +1,11 @@
-const source = require('rfr');
+const Bot = require('../../bot');
 
-const Bot = source('bot');
+const { Statistics, EventTypes } = require('../../models/statistics');
+const { Message } = require('../../models/message');
+const { Role } = require('../../models/role');
+const { Song } = require('../../models/song');
 
-const { Statistics, EventTypes } = source('models/statistics');
-const { Message } = source('models/message');
-const { Role } = source('models/role');
-const { Song } = source('models/song');
-
-const logger = source('bot/utils/logger');
+const logger = require('../../bot/utils/logger');
 
 const StatisticsController = {
     get(req, res, next) {

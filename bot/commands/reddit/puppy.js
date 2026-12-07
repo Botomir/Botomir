@@ -1,8 +1,6 @@
-const source = require('rfr');
-
-const { redditPost } = source('bot/utils/reddit');
-const { Statistics, EventTypes } = source('models/statistics');
-const logger = source('bot/utils/logger');
+const { redditPost } = require('../../utils/reddit');
+const { Statistics, EventTypes } = require('../../../models/statistics');
+const logger = require('../../utils/logger');
 
 function puppyCommand(message) {
     redditPost(message, 'puppy')

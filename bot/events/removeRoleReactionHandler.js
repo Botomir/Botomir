@@ -1,11 +1,10 @@
-const source = require('rfr');
 const { Events } = require('discord.js');
 
-const { changeRole, Mode } = source('bot/roles/roles');
-const { getMember, getRole, lookupRoleName } = source('bot/utils/util');
+const { changeRole, Mode } = require('../roles/roles');
+const { getMember, getRole, lookupRoleName } = require('../utils/util');
 
-const { Role } = source('models/role');
-const logger = source('bot/utils/logger');
+const { Role } = require('../../models/role');
+const logger = require('../utils/logger');
 
 function removeReactionHandler(reaction, user) {
     if (reaction.message.guild === null || user.bot) return;

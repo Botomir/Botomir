@@ -1,17 +1,15 @@
-const source = require('rfr');
-
-const { sendMessage, extractMessageLink } = source('bot/utils/util');
+const { sendMessage, extractMessageLink } = require('../../utils/util');
 
 const {
     generateMessageContent,
     reactToMessage,
     checkRoles,
-} = source('bot/utils/reactionMessage');
+} = require('../../utils/reactionMessage');
 
-const { Role } = source('models/role');
+const { Role } = require('../../../models/role');
 
-const { parseRoleMessage } = source('bot/utils/roleParsing');
-const logger = source('bot/utils/logger');
+const { parseRoleMessage } = require('../../utils/roleParsing');
+const logger = require('../../utils/logger');
 
 function updateRoleWatch(message, args, config) {
     const messageLink = args.shift().trim();

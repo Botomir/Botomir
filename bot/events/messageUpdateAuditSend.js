@@ -1,12 +1,11 @@
-const source = require('rfr');
 const moment = require('moment');
 const { Events } = require('discord.js');
 
-const { sendMessage } = source('bot/utils/util');
+const { sendMessage } = require('../utils/util');
 
-const logger = source('bot/utils/logger');
-const { Settings } = source('models/settings');
-const { Message } = source('models/message');
+const logger = require('../utils/logger');
+const { Settings } = require('../../models/settings');
+const { Message } = require('../../models/message');
 
 function auditHandler(oldM, newM) {
     let message;

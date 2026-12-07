@@ -1,10 +1,8 @@
-const source = require('rfr');
-
-const logger = source('bot/utils/logger');
 const { Events } = require('discord.js');
+const logger = require('../utils/logger');
 
-const { Settings } = source('models/settings');
-const { Song } = source('models/song');
+const { Settings } = require('../../models/settings');
+const { Song } = require('../../models/song');
 
 // spotify track id's are base62 encoded 22 character string
 const spotifyTrackRegex = /https:\/\/open.spotify.com\/track\/([0-9a-zA-Z]{22})/;

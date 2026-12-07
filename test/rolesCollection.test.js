@@ -1,9 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 
 const mongoose = require('mongoose');
-const source = require('rfr');
-
-const { Role } = source('models/role');
+const { Role } = require('../models/role');
 
 const fields1 = {
     guild: '788091112476770353',

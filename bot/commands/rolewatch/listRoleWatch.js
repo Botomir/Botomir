@@ -1,8 +1,6 @@
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
-const { Role } = source('models/role');
-const logger = source('bot/utils/logger');
+const { sendMessage } = require('../../utils/util');
+const { Role } = require('../../../models/role');
+const logger = require('../../utils/logger');
 
 function listRoleWatchMessages(message) {
     Role.findWatchMessages(message.guild.id)

@@ -1,10 +1,10 @@
+const { setTimeout: sleep } = require('timers/promises');
 /* eslint-disable no-underscore-dangle */
 
 const mongoose = require('mongoose');
-const source = require('rfr');
 require('jest-extended');
 
-const { Spotify } = source('models/spotifyAuth');
+const { Spotify } = require('../models/spotifyAuth');
 
 const fields = {
     guild: '788091112476770353',
@@ -188,7 +188,7 @@ describe('spotify authentication database', () => {
             .setRefreshToken('2345trefresh')
             .setExpiry(d);
 
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
         const d2 = new Date();
         const spotify2 = new Spotify()
             .setUser(fields.user)
@@ -196,7 +196,7 @@ describe('spotify authentication database', () => {
             .setRefreshToken('2345trefresh')
             .setExpiry(d2);
 
-        await new Promise((r) => setTimeout(r, 500));
+        await sleep(500);
         const d3 = new Date();
         const spotify3 = new Spotify()
             .setUser('782053704227487754')

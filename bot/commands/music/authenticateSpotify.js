@@ -1,7 +1,5 @@
-const source = require('rfr');
-
-const { getAuthURL } = source('bot/spotify/spotifyApi');
-const { sendMessage } = source('bot/utils/util');
+const { getAuthURL } = require('../../spotify/spotifyApi');
+const { sendMessage } = require('../../utils/util');
 
 // will send a message in a DM with a link to authorize the bot
 function authenticateSpotify(message) {

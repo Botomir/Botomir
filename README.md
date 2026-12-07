@@ -1,7 +1,4 @@
-![Node.js CI testing](https://github.com/Botomir/botomir/workflows/testing/badge.svg)
-![Node.js CI linter](https://github.com/Botomir/botomir/workflows/linter/badge.svg)
-![David](https://img.shields.io/david/Botomir/botomir?style=plastic)
-![David](https://img.shields.io/david/dev/Botomir/botomir?style=plastic)
+![CI](https://github.com/Botomir/botomir/actions/workflows/ci.yml/badge.svg)
 ![Lines of code](https://img.shields.io/tokei/lines/github/Botomir/botomir?style=plastic)
 ![Docker Pulls](https://img.shields.io/docker/pulls/marshallasch/botomir?style=plastic)
 ![GitHub](https://img.shields.io/github/license/Botomir/botomir?style=plastic)
@@ -23,7 +20,7 @@ Go to this [site](https://botomir.com) and click `Add to Server`.
 
 ## How to run
 
-1. Install [nodejs], Botomir requires v24
+1. Install [nodejs], Botomir requires v26
  or higher.
 2. Install Docker on your system
 3. Start up a [mongodb] database
@@ -43,11 +40,14 @@ Go to this [site](https://botomir.com) and click `Add to Server`.
   ```
 5. Create a discord bot application on https://discord.com/developers/applications
   - collect the client ID, client secret, and application token
+  - follow [docs/ReconnectingDiscord.md](docs/ReconnectingDiscord.md) for intents, redirect URL, and permissions
 6. Create a spotify application on https://developer.spotify.com/dashboard/applications
   - collect the client ID, and client secret
 7. Copy the `template.env` file to `.env`, and set all of the values for those fields.
 8. Install all of the node modules `npm ci`
-9. Start the application for development `npm run dev`
+9. Optionally download the word list used by the `missing-letters` command with `npm run dictionary`
+   (writes `./words.txt`; set `DICTIONARY_FILE=./words.txt` in `.env`). The Docker image already includes it.
+10. Start the application for development `npm run dev`
 
 
 #### Build the Docker image
@@ -78,6 +78,11 @@ $ docker run -p 80:8300 \
     marshallasch/botomir
 ```
 
+#### Deploying / upgrading
+
+To upgrade a production deployment (including the 3.0 move to MongoDB 9.0), follow
+[docs/Deploying.md](docs/Deploying.md).
+
 #### Stopping the container
 
 The Botomir Docker container can be stopped using the `SIGTERM` signal:
@@ -87,13 +92,18 @@ $ docker kill -s SIGTERM <container name>
 ```
 
 ### Required Permissions
-- manage server
-- change nickname
-- manage nicknames
-- view channels
-- send Messages
-- embedded Links
-- read message history
+- View channels
+- Send messages
+- Manage messages
+- Embed links
+- Attach files
+- Read message history
+- Add reactions
+- Manage roles
+- Manage nicknames
+- Change nickname
+
+Reconnecting an existing install after the Discord permission changes? See [docs/ReconnectingDiscord.md](docs/ReconnectingDiscord.md).
 
 In order to use any of the bot configuration commands you must have the role `botomir-admin` assigned to you.
 
@@ -113,7 +123,7 @@ In order to use any of the bot configuration commands you must have the role `bo
 - You can specify a different schema or database under `lib/database`.
 
 #### Deployment
-- This app is deployed to the hobby tier of Heroku. Available 24/7.
+- Botomir is published to DockerHub as `marshallasch/botomir` on every merge to `main`; see [docs/Deploying.md](docs/Deploying.md).
 
 #### Configurations
 - You can specify a string for the command prompt.
@@ -122,17 +132,7 @@ In order to use any of the bot configuration commands you must have the role `bo
 - You can add privileged roles for which the bot cannot add/remove.
 
 ### Role permissions
-Requires following role permissions
-- Manage server
-- Manage roles
-- Manage channels
-- Manage nicknames
-- Send messages
-- Manage messages
-- Embed Links
-- Attach files
-- Read message history
-- Add reactions
+The Botomir role must sit above every role it assigns. See [Required Permissions](#required-permissions).
 
 ## Contact
 

@@ -5,11 +5,9 @@
  */
 
 const mongoose = require('mongoose');
-const source = require('rfr');
-
 const moment = require('moment-timezone');
 
-const { snowflakeValidator } = source('models/util');
+const { snowflakeValidator } = require('../util');
 
 // move this later
 const memeSubreddits = [

@@ -1,9 +1,7 @@
-const source = require('rfr');
-
 const moment = require('moment-timezone');
 
-const { sendMessage } = source('bot/utils/util');
-const logger = source('bot/utils/logger');
+const { sendMessage } = require('../../utils/util');
+const logger = require('../../utils/logger');
 
 function setTimezoneLocation(message, args, config) {
     const zone = args.join(' ');

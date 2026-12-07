@@ -1,18 +1,19 @@
-const source = require('rfr');
-
-const Bot = source('bot');
 const Handlebars = require('handlebars');
-
-const { Webhook } = source('models/webhook');
 const { createHmac, timingSafeEqual } = require('crypto');
 
-const logger = source('bot/utils/logger');
-const { sendMessage } = source('bot/utils/util');
+const Bot = require('../../bot');
+const { Webhook } = require('../../models/webhook');
+
+const logger = require('../../bot/utils/logger');
+const { sendMessage, textChannels } = require('../../bot/utils/util');
 
 // this will handle the actual hook processing
 function handleHook(event, payload, hook) {
-    const guild = Bot.client.guilds.cache.get(hook.guildID);
-    const channel = guild.channels.cache.get(hook.channelID);
+    const channel = Bot.client.guilds.cache.get(hook.guildID)?.channels.cache.get(hook.channelID);
+    if (!channel) {
+        logger.warn(`webhook ${hook.hookID} points to a channel that no longer exists`);
+        return Promise.resolve();
+    }
 
     const template = Handlebars.compile(hook.message);
 
@@ -26,17 +27,17 @@ const WebhookController = {
     get(req, res) {
         return Webhook.getServerHooks(req.guild.id)
             .then((hooks) => Promise.all(hooks.map((h) => req.guild.members.fetch(h.createdBy)
-                .then((member) => {
-                    const channel = req.guild.channels.cache.get(h.channelID);
-                    return {
-                        id: h.hookID,
-                        provider: h.provider,
-                        method: h.method,
-                        channelName: channel.name,
-                        channelID: channel.id,
-                        createdBy: member.user.username,
-                    };
-                }))))
+                .then((member) => member.user.username)
+                // the creator may have left the server
+                .catch(() => h.createdBy)
+                .then((createdBy) => ({
+                    id: h.hookID,
+                    provider: h.provider,
+                    method: h.method,
+                    channelName: req.guild.channels.cache.get(h.channelID)?.name ?? 'deleted-channel',
+                    channelID: h.channelID,
+                    createdBy,
+                })))))
             .then((hooks) => {
                 res.render('webhookSettings', {
                     hook: hooks,
@@ -48,10 +49,7 @@ const WebhookController = {
 
 const WebhookNewController = {
     get(req, res) {
-        const channels = req.guild.channels.cache.filter((c) => c.type === 'GUILD_TEXT').map((c) => ({
-            name: c.name,
-            id: c.id,
-        }));
+        const channels = textChannels(req.guild);
 
         res.render('webhookForm', {
             channels,
@@ -62,15 +60,10 @@ const WebhookNewController = {
     post(req, res) {
         const { channelID, provider, messageText, method } = req.body;
 
-        const channels = req.guild.channels.cache
-            .filter((c) => c.type === 'GUILD_TEXT')
-            .map((c) => ({
-                name: c.name,
-                id: c.id,
-            }));
+        const channels = textChannels(req.guild);
 
-        // make sure everything is set
-        if (!channelID || !provider || !messageText) {
+        // make sure everything is set and the channel belongs to this server
+        if (!channelID || !provider || !messageText || !channels.some((c) => c.id === channelID)) {
             return res.render('webhookForm', {
                 errorMessage: 'Error, all of the fields are required',
                 channels,
@@ -121,7 +114,8 @@ const HookHandlerController = {
         const sig = req.get('X-Hub-Signature-256') || '';
         const eventName = req.get('X-GitHub-Event') || '';
         const signature = Buffer.from(sig.replace('sha256=', ''), 'utf8');
-        const jsonStr = JSON.stringify(req.body);
+        // the signature is over the exact bytes github sent, not the re-serialized JSON
+        const rawBody = req.rawBody ?? Buffer.from(JSON.stringify(req.body));
 
         return Webhook.getHook(req.params.hookID)
             .then((hook) => {
@@ -132,7 +126,7 @@ const HookHandlerController = {
                 }
 
                 const hmac2 = createHmac('sha256', hook.secret);
-                hmac2.update(jsonStr);
+                hmac2.update(rawBody);
                 const digest = Buffer.from(hmac2.digest('hex'));
 
                 if (signature.length !== digest.length || !timingSafeEqual(signature, digest)) {

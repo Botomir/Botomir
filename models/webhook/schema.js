@@ -7,9 +7,7 @@
 const mongoose = require('mongoose');
 
 const { randomUUID } = require('crypto');
-const source = require('rfr');
-
-const { snowflakeValidator } = source('models/util');
+const { snowflakeValidator } = require('../util');
 
 module.exports = new mongoose.Schema({
     guild: {

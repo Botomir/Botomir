@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { snowflakeValidator } = source('models/util');
+const { snowflakeValidator } = require('../models/util');
 
 describe('discord snowflake validator', () => {
     test('invalid object', () => {

@@ -1,9 +1,7 @@
-
-version: "3.9"
 services:
 
   mongo:
-    image: mongo:5.0
+    image: mongo:9.0
     container_name: mongo
     ports:
       - "27017:27017"
@@ -13,11 +11,11 @@ services:
       - mongo_data:/data/db
       - ./compose/mongo_init.js:/docker-entrypoint-initdb.d/init.js
     healthcheck:
-      test: echo 'db.runCommand("ping").ok' | mongo mongo:27017/test --quiet
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
       timeout: 5s
       retries: 3
       interval: 10s
-      start_period: 2s
+      start_period: 10s
 
 
   botomir:
@@ -47,4 +45,3 @@ services:
 volumes:
   mongo_data:
     driver: local
-

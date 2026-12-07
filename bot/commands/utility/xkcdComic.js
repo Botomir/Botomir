@@ -1,11 +1,9 @@
-const source = require('rfr');
-
 const { EmbedBuilder } = require('discord.js');
 
-const logger = source('bot/utils/logger');
+const logger = require('../../utils/logger');
 
-const { sendMessage } = source('bot/utils/util');
-const { getRandomComic, getComic } = source('bot/utils/xkcd');
+const { sendMessage } = require('../../utils/util');
+const { getRandomComic, getComic } = require('../../utils/xkcd');
 
 function createEmbed(comic) {
     return new EmbedBuilder()

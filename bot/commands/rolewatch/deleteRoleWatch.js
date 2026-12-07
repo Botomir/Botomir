@@ -1,9 +1,7 @@
-const source = require('rfr');
+const { sendMessage, extractMessageLink } = require('../../utils/util');
+const { Role } = require('../../../models/role');
 
-const { sendMessage, extractMessageLink } = source('bot/utils/util');
-const { Role } = source('models/role');
-
-const logger = source('bot/utils/logger');
+const logger = require('../../utils/logger');
 
 function removeRoleWatch(message, args) {
     const messageLink = args[0].trim();

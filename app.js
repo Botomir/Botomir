@@ -1,149 +1,163 @@
 require('dotenv').config({
     quiet: true,
 });
+const path = require('path');
 const express = require('express');
 const exphbs = require('express-handlebars');
-const source = require('rfr');
 const helmet = require('helmet');
 const mongoose = require('mongoose');
-
+const { Events } = require('discord.js');
 const session = require('express-session');
-const passport = require('passport');
-const DiscordStrategy = require('passport-discord').Strategy;
-const refresh = require('passport-oauth2-refresh');
 const cookieParser = require('cookie-parser');
 const { MongoStore } = require('connect-mongo');
 
-const logger = source('bot/utils/logger');
-const router = source('routes');
+const { assertRequiredEnv } = require('./config');
+const logger = require('./bot/utils/logger');
+const router = require('./routes');
+const { configurePassport, authRouter } = require('./routes/auth');
 
-const Bot = source('bot');
-const agenda = source('scheduler');
+const Bot = require('./bot');
+const { getAgenda } = require('./scheduler');
 
-passport.serializeUser((user, done) => {
-    done(null, user);
-});
-passport.deserializeUser((obj, done) => {
-    done(null, obj);
-});
+function createApp() {
+    const passport = configurePassport();
+    const app = express();
 
-const scopes = ['identify', 'guilds'];
-const prompt = 'consent';
+    // express 5 defaults to the 'simple' query parser, keep the express 4 behaviour
+    app.set('query parser', 'extended');
 
-const discordStrat = new DiscordStrategy({
-    clientID: process.env.DISCORD_CLIENT_ID,
-    clientSecret: process.env.DISCORD_CLIENT_SECRET,
-    callbackURL: `${process.env.BASE_URL}/discord/authorize`,
-    scope: scopes,
-    prompt,
-}, (accessToken, refreshToken, profile, done) => {
-    profile.refreshToken = refreshToken; // store this for later refreshes
+    app.use(helmet({
+        crossOriginEmbedderPolicy: true,
+        strictTransportSecurity: {
+            maxAge: 15552000,
+        },
+    }));
+    app.engine('handlebars', exphbs.engine());
+    app.set('view engine', 'handlebars');
+    app.set('views', path.join(__dirname, 'views'));
+    app.use(express.static(path.join(__dirname, 'static')));
+    app.use(cookieParser());
+    app.use(session({
+        secret: process.env.SESSION_SECRET,
+        saveUninitialized: false,
+        resave: false,
+        cookie: {
+            httpOnly: true,
+            sameSite: 'lax',
+            secure: 'auto',
+        },
+        // reuse mongoose's client so closing mongoose also closes the session store
+        store: MongoStore.create({
+            clientPromise: mongoose.connection.asPromise().then((conn) => conn.getClient()),
+        }),
+    }));
 
-    // store the user info here????
+    app.use(express.json({
+        // keep the raw bytes around so webhook signatures can be verified
+        verify: (req, res, buf) => {
+            req.rawBody = buf;
+        },
+    }));
+    app.use(express.urlencoded({
+        extended: true,
+    }));
 
-    const userGuildIDs = profile.guilds.map((g) => g.id);
-    const guilds = Bot.client.guilds.cache.filter((guild) => userGuildIDs.includes(guild.id));
-    profile.guilds = guilds;
+    app.use((req, res, next) => {
+        if (req.body === undefined) {
+            req.body = {
+            };
+        }
+        next();
+    });
 
-    return done(null, profile);
-});
+    app.use(passport.initialize());
+    app.use(passport.session());
 
-passport.use(discordStrat);
-refresh.use(discordStrat);
+    app.use(authRouter);
+    app.use(router);
 
-const app = express();
+    return app;
+}
 
-// express 5 defaults to the 'simple' query parser, keep the express 4 behaviour
-app.set('query parser', 'extended');
+function listen(app, port) {
+    return new Promise((resolve, reject) => {
+        const server = app.listen(port, (err) => (err ? reject(err) : resolve(server)));
+    });
+}
 
-// keep the helmet 6 defaults for COEP and HSTS max-age (180 days)
-app.use(helmet({
-    crossOriginEmbedderPolicy: true,
-    strictTransportSecurity: {
-        maxAge: 15552000,
-    },
-}));
-app.engine('handlebars', exphbs.engine());
-app.set('view engine', 'handlebars');
-app.use(express.static('static'));
-app.use(cookieParser());
-app.use(session({
-    secret: process.env.SESSION_SECRET,
-    saveUninitialized: false,
-    resave: false,
-    store: MongoStore.create({
-        mongoUrl: process.env.DATABASE_URL,
-    }),
-}));
+// resolves once the gateway session is ready and the guild cache is populated,
+// login() alone resolves before that
+async function loginAndWaitUntilReady(client, token) {
+    const ready = new Promise((resolve) => { client.once(Events.ClientReady, resolve); });
+    await client.login(token);
+    if (!client.isReady()) await ready;
+}
 
-app.use(express.json()); // for parsing application/json
-app.use(express.urlencoded({
-    extended: true,
-})); // for parsing application/x-www-form-urlencoded
-
-// express 5 leaves req.body undefined when no parser ran, keep the express 4 behaviour
-app.use((req, res, next) => {
-    if (req.body === undefined) {
-        req.body = {
-        };
+async function closeStep(name, fn) {
+    try {
+        await fn();
+        logger.info(`${name} closed.`);
+        return true;
+    } catch (err) {
+        logger.error(`failed to close ${name}:`, err);
+        return false;
     }
-    next();
-});
+}
 
-app.use(passport.initialize());
-app.use(passport.session());
+async function main() {
+    assertRequiredEnv();
 
-app.get('/login', passport.authenticate('discord', {
-    scope: scopes, prompt,
-}), () => {});
+    await mongoose.connect(process.env.DATABASE_URL);
+    logger.info('Connected to MongoDB');
 
-app.get(
-    '/discord/authorize',
-    passport.authenticate('discord', {
-        failureRedirect: '/',
-    }),
-    (req, res) => {
-        const redirectUri = req.cookies.redirect_uri || '/';
-        res.clearCookie('redirect_uri');
-        res.redirect(redirectUri);
-    },
-);
+    await loginAndWaitUntilReady(Bot.client, process.env.DISCORD_TOKEN);
+    logger.info('Discord client is ready');
 
-app.get('/logout', (req, res, next) => {
-    req.logout((err) => {
-        if (err) return next(err);
-        return res.redirect('/');
-    });
-});
+    // jobs look up guilds in the client cache, so only start processing
+    // (including any overdue jobs) once the bot is ready
+    const agenda = getAgenda();
+    await agenda.start();
+    logger.info('agenda is now ready');
 
-app.use(router);
-
-const port = !process.env.PORT ? 8300 : process.env.PORT;
-const server = app.listen(port, (err) => {
-    if (err) throw err;
+    const port = process.env.PORT || 8300;
+    const server = await listen(createApp(), port);
     logger.info(`Server started on port ${port}`);
-});
 
-Bot.client.login(process.env.DISCORD_TOKEN);
+    let shuttingDown = false;
+    const shutdown = async (signal) => {
+        if (shuttingDown) return;
+        shuttingDown = true;
+        logger.info(`${signal} signal received: shutting down`);
 
-mongoose.connect(process.env.DATABASE_URL)
-    .then((r) => logger.info(`Successfully connected to MongoDB: ${r}`))
-    .catch((e) => logger.error(`Error starting up mongo: ${e}`));
+        let ok = true;
+        try {
+            ok = await closeStep('Http server', () => new Promise((resolve, reject) => {
+                server.close((err) => (err ? reject(err) : resolve()));
+            })) && ok;
+            ok = await closeStep('agenda', () => agenda.stop()) && ok;
+            ok = await closeStep('Discord client', () => Bot.client.destroy()) && ok;
+            ok = await closeStep('MongoDb connection', () => mongoose.connection.close()) && ok;
+        } catch (err) {
+            ok = false;
+            logger.error('shutdown failed:', err);
+        } finally {
+            process.exit(ok ? 0 : 1);
+        }
+    };
 
-agenda.start()
-    .then(() => logger.info('agenda is now ready'))
-    .catch((e) => logger.error('agenda failed to start', e));
+    process.on('SIGTERM', shutdown);
+    process.on('SIGINT', shutdown);
+}
 
-process.on('SIGTERM', () => {
-    logger.info('SIGTERM signal received: closing HTTP server');
+process.on('unhandledRejection', (reason) => logger.error('unhandled promise rejection:', reason));
 
-    server.close(() => {
-        logger.info('Http server closed.');
-
-        Bot.client.destroy();
-        mongoose.connection.close(false).then(() => {
-            logger.info('MongoDb connection closed.');
-            process.exit(0);
-        });
+if (require.main === module) {
+    main().catch((err) => {
+        logger.error('failed to start Botomir:', err);
+        process.exit(1);
     });
-});
+}
+
+module.exports = {
+    createApp,
+};

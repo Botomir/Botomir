@@ -1,11 +1,10 @@
-const source = require('rfr');
 const moment = require('moment-timezone');
-// const logger = source('bot/utils/logger');
-const { sendMessage } = source('bot/utils/util');
-const agenda = source('scheduler');
+// const logger = require('../../utils/logger');
+const { sendMessage } = require('../../utils/util');
+const { getAgenda } = require('../../../scheduler');
 
 function listReminders(message, args, config) {
-    agenda.queryJobs({
+    getAgenda().queryJobs({
         data: {
             serverID: message.guild.id,
         },

@@ -1,9 +1,8 @@
-const source = require('rfr');
 const _ = require('lodash');
 
-const { redditPost } = source('bot/utils/reddit');
+const { redditPost } = require('../../utils/reddit');
 
-const logger = source('bot/utils/logger');
+const logger = require('../../utils/logger');
 
 function cuteCommand(message, args, config) {
     return redditPost(message, _.sample(config.cuteSubs))

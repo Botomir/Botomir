@@ -1,6 +1,4 @@
-const source = require('rfr');
-
-const { sendMessage, getChannel } = source('bot/utils/util');
+const { sendMessage, getChannel } = require('../../utils/util');
 
 function setAuditChannel(message, args, config) {
     const channel = getChannel(message.guild, args[0]);

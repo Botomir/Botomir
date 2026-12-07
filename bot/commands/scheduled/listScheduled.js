@@ -1,12 +1,11 @@
-const source = require('rfr');
 // const moment = require('moment');
 const cronstrue = require('cronstrue');
-// const logger = source('bot/utils/logger');
-const { sendMessage } = source('bot/utils/util');
-const agenda = source('scheduler');
+// const logger = require('../../utils/logger');
+const { sendMessage } = require('../../utils/util');
+const { getAgenda } = require('../../../scheduler');
 
 function listScheduled(message) {
-    agenda.queryJobs({
+    getAgenda().queryJobs({
         data: {
             serverID: message.guild.id,
         },

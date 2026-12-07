@@ -1,8 +1,7 @@
-const source = require('rfr');
 const SpotifyWebApi = require('spotify-web-api-node');
 
-const logger = source('bot/utils/logger');
-const { Spotify } = source('models/spotifyAuth');
+const logger = require('../utils/logger');
+const { Spotify } = require('../../models/spotifyAuth');
 
 const scopes = ['playlist-modify-public'];
 

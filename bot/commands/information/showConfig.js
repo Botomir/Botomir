@@ -1,7 +1,5 @@
 const { EmbedBuilder } = require('discord.js');
-const source = require('rfr');
-
-const { sendMessage } = source('bot/utils/util');
+const { sendMessage } = require('../../utils/util');
 
 function setRoleChannelCommand(message, args, config) {
     const disabled = config.disabledCommands.length !== 0 ? config.disabledCommands : 'No commands are disabled';

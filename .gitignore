@@ -6,3 +6,5 @@ coverage/
 dist/
 
 globalConfig.json
+words.txt
+mongo-backups/

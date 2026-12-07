@@ -21,8 +21,14 @@ CONTRIBUTING.md
 README.md
 
 nodemon.json
-Procfile
 
 # docker files
 Dockerfile
 .dockerignore
+
+# build output
+dist
+
+# local dictionary (fetched by scripts/fetch-dictionary.sh)
+words.txt
+mongo-backups
