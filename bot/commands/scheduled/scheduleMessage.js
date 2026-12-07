@@ -2,7 +2,7 @@ const moment = require('moment-timezone');
 
 const logger = require('../../utils/logger');
 const { sendMessage } = require('../../utils/util');
-const agenda = require('../../../scheduler');
+const { getAgenda } = require('../../../scheduler');
 
 // takes a crontab formatted string 6+ arguments
 // minute, hour, day of month, month, day of week
@@ -18,7 +18,7 @@ function scheduleMessage(message, args, config) {
     const timePeriod = parts.shift();
     const scheduledText = parts.join('\n');
 
-    const job = agenda.create('schedule message', {
+    const job = getAgenda().create('schedule message', {
         serverID: guildID, channelID, message: scheduledText, owner: message.author.id,
     });
     const res = job.repeatEvery(timePeriod, {

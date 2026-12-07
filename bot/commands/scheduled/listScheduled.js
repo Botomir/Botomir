@@ -2,10 +2,10 @@
 const cronstrue = require('cronstrue');
 // const logger = require('../../utils/logger');
 const { sendMessage } = require('../../utils/util');
-const agenda = require('../../../scheduler');
+const { getAgenda } = require('../../../scheduler');
 
 function listScheduled(message) {
-    agenda.queryJobs({
+    getAgenda().queryJobs({
         data: {
             serverID: message.guild.id,
         },

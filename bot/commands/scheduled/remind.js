@@ -2,7 +2,7 @@ const moment = require('moment-timezone');
 
 const logger = require('../../utils/logger');
 const { sendMessage } = require('../../utils/util');
-const agenda = require('../../../scheduler');
+const { getAgenda } = require('../../../scheduler');
 
 // takes a crontab formatted string 6+ arguments, first
 function remindHandler(message, args, config) {
@@ -17,7 +17,7 @@ function remindHandler(message, args, config) {
     const timePeriod = parts.shift();
     const scheduledText = `Hey <@${message.author}>! Don't forget: ${parts.join('\n')}\nhttps://discord.com/channels/${message.guild.id}/${message.channel.id}/${message.id}`;
 
-    const job = agenda.create('schedule message', {
+    const job = getAgenda().create('schedule message', {
         serverID: guildID,
         channelID,
         message: scheduledText,

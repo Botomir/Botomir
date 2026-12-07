@@ -2,7 +2,7 @@ const { ObjectId } = require('mongoose').Types;
 
 const logger = require('../../utils/logger');
 const { sendMessage } = require('../../utils/util');
-const agenda = require('../../../scheduler');
+const { getAgenda } = require('../../../scheduler');
 
 function cancelJob(message, args, config) {
     let id;
@@ -12,7 +12,7 @@ function cancelJob(message, args, config) {
         return sendMessage(message.channel, `'${args[0]}' is not a valid id, try \`${config.commandPrefix}list-scheduled\` to get the correct ID`);
     }
 
-    return agenda.queryJobs({
+    return getAgenda().queryJobs({
         data: {
             serverID: message.guild.id,
         },
@@ -25,7 +25,7 @@ function cancelJob(message, args, config) {
 
             if (message.author.id === jobs[0].data.owner
                 || message.member.roles.cache.find((r) => r.name === config.botAdminRole)) {
-                return agenda.cancel({
+                return getAgenda().cancel({
                     // eslint-disable-next-line no-underscore-dangle
                     id: jobs[0]._id,
                 })

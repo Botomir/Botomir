@@ -6,6 +6,7 @@ const express = require('express');
 const exphbs = require('express-handlebars');
 const helmet = require('helmet');
 const mongoose = require('mongoose');
+const { Events } = require('discord.js');
 const session = require('express-session');
 const cookieParser = require('cookie-parser');
 const { MongoStore } = require('connect-mongo');
@@ -16,7 +17,7 @@ const router = require('./routes');
 const { configurePassport, authRouter } = require('./routes/auth');
 
 const Bot = require('./bot');
-const agenda = require('./scheduler');
+const { getAgenda } = require('./scheduler');
 
 function createApp() {
     const passport = configurePassport();
@@ -45,8 +46,9 @@ function createApp() {
             sameSite: 'lax',
             secure: 'auto',
         },
+        // reuse mongoose's client so closing mongoose also closes the session store
         store: MongoStore.create({
-            mongoUrl: process.env.DATABASE_URL,
+            clientPromise: mongoose.connection.asPromise().then((conn) => conn.getClient()),
         }),
     }));
 
@@ -83,16 +85,39 @@ function listen(app, port) {
     });
 }
 
+// resolves once the gateway session is ready and the guild cache is populated,
+// login() alone resolves before that
+async function loginAndWaitUntilReady(client, token) {
+    const ready = new Promise((resolve) => { client.once(Events.ClientReady, resolve); });
+    await client.login(token);
+    if (!client.isReady()) await ready;
+}
+
+async function closeStep(name, fn) {
+    try {
+        await fn();
+        logger.info(`${name} closed.`);
+        return true;
+    } catch (err) {
+        logger.error(`failed to close ${name}:`, err);
+        return false;
+    }
+}
+
 async function main() {
     assertRequiredEnv();
 
     await mongoose.connect(process.env.DATABASE_URL);
     logger.info('Connected to MongoDB');
 
+    await loginAndWaitUntilReady(Bot.client, process.env.DISCORD_TOKEN);
+    logger.info('Discord client is ready');
+
+    // jobs look up guilds in the client cache, so only start processing
+    // (including any overdue jobs) once the bot is ready
+    const agenda = getAgenda();
     await agenda.start();
     logger.info('agenda is now ready');
-
-    await Bot.client.login(process.env.DISCORD_TOKEN);
 
     const port = process.env.PORT || 8300;
     const server = await listen(createApp(), port);
@@ -104,14 +129,20 @@ async function main() {
         shuttingDown = true;
         logger.info(`${signal} signal received: shutting down`);
 
-        await new Promise((resolve) => { server.close(resolve); });
-        logger.info('Http server closed.');
-
-        await agenda.stop();
-        await Bot.client.destroy();
-        await mongoose.connection.close();
-        logger.info('MongoDb connection closed.');
-        process.exit(0);
+        let ok = true;
+        try {
+            ok = await closeStep('Http server', () => new Promise((resolve, reject) => {
+                server.close((err) => (err ? reject(err) : resolve()));
+            })) && ok;
+            ok = await closeStep('agenda', () => agenda.stop()) && ok;
+            ok = await closeStep('Discord client', () => Bot.client.destroy()) && ok;
+            ok = await closeStep('MongoDb connection', () => mongoose.connection.close()) && ok;
+        } catch (err) {
+            ok = false;
+            logger.error('shutdown failed:', err);
+        } finally {
+            process.exit(ok ? 0 : 1);
+        }
     };
 
     process.on('SIGTERM', shutdown);

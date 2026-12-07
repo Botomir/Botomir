@@ -1,10 +1,10 @@
 const moment = require('moment-timezone');
 // const logger = require('../../utils/logger');
 const { sendMessage } = require('../../utils/util');
-const agenda = require('../../../scheduler');
+const { getAgenda } = require('../../../scheduler');
 
 function listReminders(message, args, config) {
-    agenda.queryJobs({
+    getAgenda().queryJobs({
         data: {
             serverID: message.guild.id,
         },

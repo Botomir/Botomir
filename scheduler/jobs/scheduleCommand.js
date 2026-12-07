@@ -10,16 +10,12 @@ async function handleScheduleCommand(job) {
     const { guilds, commands, user } = Bot.client;
 
     const guild = guilds.cache.get(serverID);
-    if (!guild) {
-        logger.error(`Server can not be found with id: ${serverID}`);
-        return;
-    }
+    // throwing marks the job as failed in agenda (no backoff is defined, so it
+    // is not retried) instead of silently completing it
+    if (!guild) throw new Error(`Server can not be found with id: ${serverID}`);
 
     const channel = guild.channels.cache.get(channelID);
-    if (!channel) {
-        logger.error(`Channel can not be found in server ${serverID} with id: ${channelID}`);
-        return;
-    }
+    if (!channel) throw new Error(`Channel can not be found in server ${serverID} with id: ${channelID}`);
 
     try {
         const command = findCommand(commands, commandName);
