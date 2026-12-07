@@ -29,3 +29,6 @@ Dockerfile
 
 # build output
 dist
+
+# local dictionary (fetched by scripts/fetch-dictionary.sh)
+words.txt

@@ -11,6 +11,11 @@ ARG VCS_REF='unknown'
 ENV VCS_REF=$VCS_REF
 RUN npm run build
 
+# fetched at build time so container startup never depends on gwicks.net
+FROM node:26 AS dictionary
+COPY scripts/fetch-dictionary.sh /tmp/fetch-dictionary.sh
+RUN /tmp/fetch-dictionary.sh /dictionary/words.txt
+
 FROM node:26
 
 LABEL org.opencontainers.version="v1.0.0"
@@ -28,13 +33,11 @@ HEALTHCHECK --interval=5m --timeout=3s \
   CMD curl -f http://localhost:8300/ || exit 1
 
 EXPOSE 8300
-ENV DICTIONARY_FILE=/config/words.txt
-VOLUME [ "/config" ]
+ENV DICTIONARY_FILE=/usr/share/botomir/words.txt
 
-# CMD [ "node", "app.js" ]
-ENTRYPOINT [ "/entrypoint.sh" ]
+CMD [ "node", "app.js" ]
 
-COPY entrypoint.sh /entrypoint.sh
+COPY --from=dictionary /dictionary/words.txt /usr/share/botomir/words.txt
 COPY --from=BUILD /usr/src/app/package*.json ./
 RUN npm ci --omit=dev --ignore-scripts=true
 

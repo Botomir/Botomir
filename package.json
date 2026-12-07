@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "lint-fix": "eslint --fix .",
     "prepare": "husky",
-    "build": "tsc"
+    "build": "tsc",
+    "dictionary": "scripts/fetch-dictionary.sh"
   },
   "repository": {
     "type": "git",

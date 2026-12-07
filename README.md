@@ -45,7 +45,9 @@ Go to this [site](https://botomir.com) and click `Add to Server`.
   - collect the client ID, and client secret
 7. Copy the `template.env` file to `.env`, and set all of the values for those fields.
 8. Install all of the node modules `npm ci`
-9. Start the application for development `npm run dev`
+9. Optionally download the word list used by the `missing-letters` command with `npm run dictionary`
+   (writes `./words.txt`; set `DICTIONARY_FILE=./words.txt` in `.env`). The Docker image already includes it.
+10. Start the application for development `npm run dev`
 
 
 #### Build the Docker image
