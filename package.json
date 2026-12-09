@@ -40,7 +40,7 @@
     "node": ">=26.14.0"
   },
   "dependencies": {
-    "@agendajs/mongo-backend": "4.0.5",
+    "@agendajs/mongo-backend": "4.0.6",
     "agenda": "6.2.8",
     "axios": "1.22.0",
     "connect-mongo": "6.0.0",
