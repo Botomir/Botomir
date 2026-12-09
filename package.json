@@ -60,7 +60,7 @@
     "moment": "2.31.0",
     "moment-timezone": "0.6.6",
     "mongodb": "7.10.0",
-    "mongoose": "9.13.2",
+    "mongoose": "9.13.4",
     "parse-duration": "2.1.11",
     "passport": "0.7.0",
     "passport-oauth2": "1.8.0",
