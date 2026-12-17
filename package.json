@@ -59,7 +59,7 @@
     "memejs": "2.0.1",
     "moment": "2.31.0",
     "moment-timezone": "0.6.6",
-    "mongodb": "7.10.0",
+    "mongodb": "7.10.1",
     "mongoose": "9.13.2",
     "parse-duration": "2.1.11",
     "passport": "0.7.0",
