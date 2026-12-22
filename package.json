@@ -74,7 +74,7 @@
     "@shelf/jest-mongodb": "6.0.2",
     "eslint": "9.39.5",
     "eslint-config-airbnb-extended": "3.3.0",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "husky": "9.1.7",
     "jest": "30.5.2",
     "jest-extended": "7.0.0",
